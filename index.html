@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Review</title>
+<style>
+@font-face { font-family: Silk; src: url(schrift/Silkscreen-Regular.ttf); font-display: swap; }
+@font-face { font-family: Plex; src: url(schrift/IBMPlexSans-Regular.ttf); font-display: swap; }
+:root { color-scheme: dark; --grund:#070d19; --flaeche:#101d33; --linie:#23385a; --text:#f2ead8; --leise:#a9bccf; --tuerkis:#3cc9d4; --gold:#f5b727; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--grund); color: var(--text); font: 16px/1.5 Plex, -apple-system, system-ui, sans-serif; padding-bottom: 96px; }
+h1, h2 { font-family: Silk, monospace; font-weight: 400; line-height: 1.15; margin: 0; }
+h1 { color: var(--gold); font-size: clamp(24px, 6.5vw, 40px); }
+h2 { font-size: clamp(19px, 5vw, 26px); }
+header, main { max-width: 1080px; margin: auto; padding: 0 16px; }
+header { padding-top: 28px; padding-bottom: 16px; }
+header p { color: var(--leise); max-width: 62ch; margin: 10px 0 0; }
+button, .knopf { font: 600 16px/1.2 Plex, system-ui, sans-serif; min-height: 48px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+button:focus-visible, .knopf:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--tuerkis); outline-offset: 2px; }
+.haupt { background: var(--gold); border-color: var(--gold); color: #1a1206; }
+.wahl { position: sticky; top: 0; z-index: 5; background: var(--grund); border-bottom: 1px solid var(--linie); }
+.wahl div { max-width: 1080px; margin: auto; padding: 8px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wahl button { padding: 10px 4px; font-size: 15px; }
+.wahl [aria-pressed=true], .status [aria-pressed=true] { background: var(--tuerkis); border-color: var(--tuerkis); color: #04161a; }
+.raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 20px 0 8px; }
+.raster a { position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--flaeche); }
+.raster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.raster span { position: absolute; left: 6px; bottom: 6px; background: rgba(7,13,25,.88); color: var(--text); font-size: 13px; padding: 1px 7px; border-radius: 5px; }
+.raster .fertig::after { content: "gepostet"; position: absolute; right: 6px; top: 6px; background: var(--tuerkis); color: #04161a; font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 5px; }
+article { padding: 36px 0; border-top: 1px solid var(--linie); display: grid; gap: 16px; }
+.info { color: var(--leise); margin: 6px 0 0; }
+video { width: 100%; max-height: 78vh; background: #000; border-radius: 12px; display: block; aspect-ratio: 9/16; object-fit: contain; }
+.karten { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.reihe { display: grid; gap: 8px; }
+.zwei { grid-template-columns: 1fr 1fr; }
+.text { white-space: pre-wrap; background: var(--flaeche); border-radius: 12px; padding: 14px; margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+label { font-weight: 600; display: block; margin-bottom: 6px; }
+textarea { width: 100%; min-height: 84px; font: 16px/1.45 Plex, system-ui, sans-serif; color: var(--text); background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; padding: 12px; resize: vertical; }
+.notizen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.notizen li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; background: var(--flaeche); border-radius: 10px; padding: 4px 4px 4px 8px; overflow-wrap: anywhere; }
+.notizen button { min-height: 44px; padding: 8px 12px; background: none; }
+.notizen .zeit { color: var(--gold); border-color: transparent; padding: 8px 4px; }
+.leiste { position: fixed; inset: auto 0 0 0; background: var(--flaeche); border-top: 1px solid var(--linie); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 6; }
+.leiste div { max-width: 1080px; margin: auto; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+#meldung { position: fixed; left: 16px; right: 16px; bottom: 92px; max-width: 480px; margin: auto; background: var(--text); color: #0a1322; border-radius: 10px; padding: 12px 16px; z-index: 7; }
+#tor { max-width: 380px; margin: 22vh auto 0; padding: 0 16px; display: grid; gap: 12px; }
+#tor label { margin: 8px 0 -6px; } #tor p { margin: 0; color: var(--leise); min-height: 1.5em; }
+#tor input { font: 16px/1.2 Plex, system-ui, sans-serif; min-height: 48px; padding: 12px; border-radius: 10px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); width: 100%; }
+.film { position: relative; } .film .laden { position: absolute; inset: 0; margin: auto; width: max-content; height: 48px; max-width: 90%; }
+.karten .film { flex: 0 0 86%; scroll-snap-align: center; } .karten .film video { aspect-ratio: 4/5; }
+[hidden] { display: none !important; }
+@media (min-width: 800px) { .raster { grid-template-columns: repeat(6, 1fr); } article { grid-template-columns: 360px 1fr; column-gap: 40px; align-items: start; } .kopf { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<form id="tor"><h1>Review</h1><label for="wort">Passwort</label><input id="wort" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button class="haupt" id="auf">Öffnen</button><p id="torinfo" role="status"></p></form>
+<div id="seite" hidden>
+<header><h1 id="titel"></h1><p id="gruss"></p></header>
+<nav class="wahl" aria-label="Sprachfassung"><div>
+  <button data-s="mix">Gemischt</button><button data-s="de">Deutsch</button><button data-s="en">Englisch</button>
+</div></nav>
+<main><div class="raster" id="raster"></div><div id="liste"></div></main>
+<div class="leiste"><div><span id="stand"></span><button class="haupt" id="senden">Notizen schicken</button></div></div>
+</div>
+<div id="meldung" role="status" hidden></div>
+<script>
+{
+const VERS = {"salz":"R267zpfweuT/ukOveeP8ng==","runden":600000};   // Salz und Runden, setzt review-online.mjs ein
+function start(DATEN, holen) {
+  const POSTS = DATEN.posts;
+  const $ = (s, w = document) => w.querySelector(s), el = (tag, eig = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), eig); e.append(...kinder); return e; };
+  const SPRACHE = { mix: 'gemischt', de: 'nur Deutsch', en: 'nur Englisch' }, ENDUNG = { mix: '', de: '_de', en: '_en' };
+  let daten = { sprache: 'mix', notizen: [], status: {}, gepostet: {}, entwurf: {} };
+  try { daten = { ...daten, ...JSON.parse(localStorage.getItem('review') || '{}') }; } catch {}
+  const merken = () => { try { localStorage.setItem('review', JSON.stringify(daten)); } catch {} };
+  const zeit = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let uhr; const melde = (t, ms = 3500) => { const m = $('#meldung'); m.textContent = t; m.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => { m.hidden = true; }, ms); };
+  const pfad = (d, s = daten.sprache) => `videos/${d}${ENDUNG[s]}.mp4`;
+  $('#titel').textContent = DATEN.titel; $('#gruss').textContent = DATEN.gruss; document.title = DATEN.titel;
+
+  async function kopieren(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    const f = el('textarea', { value: text }); f.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(f); f.select(); f.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} f.remove(); return ok;
+  }
+  // Sichern: Dateien laden, danach öffnet ein zweiter Tipp das Teilen-Menü (iPhone verlangt dafür einen frischen Tipp). Ohne Teilen-Menü: normaler Download.
+  const handy = matchMedia('(pointer: coarse)').matches && !!navigator.canShare;
+  const runter = f => { const u = URL.createObjectURL(f), a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  function sichernKnopf(namen, was) {
+    const k = el('button', { className: 'haupt', textContent: `${was} sichern` }); let bereit = null;
+    k.onclick = async () => {
+      if (bereit) { try { await navigator.share({ files: bereit }); } catch (e) { if (e.name !== 'AbortError') bereit.forEach(runter); } return; }
+      const liste = namen(), fassung = daten.sprache; k.disabled = true;
+      try {
+        const dateien = [];
+        for (const [i, u] of liste.entries()) dateien.push(await holen(u, p => { k.textContent = `Lädt ${liste.length > 1 ? `${i + 1}/${liste.length}, ` : ''}${p} %`; }));
+        if (fassung !== daten.sprache) k.zurueck();
+        else if (handy && navigator.canShare({ files: dateien })) { bereit = dateien; k.textContent = 'Fertig geladen: jetzt sichern'; melde(`Noch einmal tippen, dann „${was === 'Titelbild' ? 'Bild' : 'Video'} sichern“ wählen`, 6000); }
+        else { dateien.forEach((f, i) => setTimeout(() => runter(f), i * 400)); k.zurueck(); melde('Download gestartet'); }
+      } catch { k.zurueck(); melde('Laden hat nicht geklappt. Bitte noch einmal versuchen.'); }
+      k.disabled = false;
+    };
+    k.zurueck = () => { bereit = null; k.textContent = `${was} sichern`; };
+    return k;
+  }
+  // Video erst auf Wunsch laden und entschlüsseln; die drei zuletzt geöffneten Posts bleiben im Speicher
+  const offen = [];
+  function film(v, datei) {
+    const knopf = el('button', { className: 'haupt laden', textContent: 'Video ansehen' }), huelle = el('div', { className: 'film' }, v, knopf); let laeuft = null;
+    huelle.leeren = () => { v.pause(); if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); } v.controls = false; knopf.hidden = false; knopf.disabled = false; knopf.textContent = 'Video ansehen'; laeuft = null; };
+    huelle.laden = () => laeuft ??= (async () => {
+      const d = datei(); knopf.disabled = true;
+      try {
+        const f = await holen(d, p => { if (d === datei()) knopf.textContent = `Lädt ${p} %`; }); if (d !== datei()) return false;
+        await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; v.src = URL.createObjectURL(f); }); v.controls = true; knopf.hidden = true;
+        const g = huelle.parentElement; if (offen.at(-1) !== g) { const i = offen.indexOf(g); if (i >= 0) offen.splice(i, 1); offen.push(g); if (offen.length > 3) offen.shift().querySelectorAll('.film').forEach(x => x.leeren()); }
+        return true;
+      } catch { huelle.leeren(); melde('Laden hat nicht geklappt. Bitte noch einmal versuchen.'); return false; }
+    })();
+    knopf.onclick = async () => { if (await huelle.laden()) v.play().catch(() => {}); };
+    return huelle;
+  }
+
+  const neu = [];                                   // Funktionen, die bei Sprachwechsel laufen
+  const raster = $('#raster'), liste = $('#liste');
+  POSTS.forEach((p, nr) => {
+    const bild = el('img', { alt: '', loading: 'lazy' }), kachel = el('a', { href: '#' + p.id, ariaLabel: `${p.nr}: ${p.titel}` }, bild, el('span', { textContent: `${nr + 1}` })); raster.append(kachel);
+    const videos = p.dateien.map(() => el('video', { playsInline: true, loop: p.dateien.length > 1 })), filme = videos.map((v, i) => film(v, () => pfad(p.dateien[i]))); let aktiv = videos[0];
+    videos.forEach(v => v.addEventListener('play', () => { aktiv = v; document.querySelectorAll('video').forEach(x => { if (x !== v) x.pause(); }); }));
+    const schau = el('div', { className: videos.length > 1 ? 'karten' : '' }, ...filme);
+    const sichern = sichernKnopf(() => p.dateien.map(d => pfad(d)), videos.length > 1 ? 'Alle 5 Karten' : 'Video');
+    const text = el('p', { className: 'text' }), kopie = el('button', { textContent: 'Text kopieren' });
+    kopie.onclick = async () => { const ok = await kopieren(p.texte[daten.sprache]); kopie.textContent = ok ? 'Kopiert' : 'Bitte Text gedrückt halten'; setTimeout(() => { kopie.textContent = 'Text kopieren'; }, 2500); };
+    const knoepfe = el('div', { className: 'reihe' }, sichern, kopie); let titel = null;
+    if (p.titelbild) { titel = sichernKnopf(() => [`bilder/${p.titelbild}${ENDUNG[daten.sprache]}.png`], 'Titelbild'); titel.className = ''; knoepfe.append(titel); }
+    // Freigabe und „gepostet“
+    const status = el('div', { className: 'reihe zwei status' }), passt = el('button', { textContent: 'Passt so' }), gepostet = el('button', { textContent: 'Gepostet' }); status.append(passt, gepostet);
+    const zeigeStatus = () => { passt.ariaPressed = String(!!daten.status[p.id]); gepostet.ariaPressed = String(!!daten.gepostet[p.id]); kachel.classList.toggle('fertig', !!daten.gepostet[p.id]); };
+    passt.onclick = () => { daten.status[p.id] = !daten.status[p.id]; merken(); zeigeStatus(); stand(); };
+    gepostet.onclick = () => { daten.gepostet[p.id] = !daten.gepostet[p.id]; merken(); zeigeStatus(); };
+    // Notizen zur Videosekunde
+    const feld = el('textarea', { id: 'n-' + p.id, value: daten.entwurf[p.id] || '', placeholder: 'Was soll anders werden?' }), plus = el('button', { textContent: 'Notiz speichern' }), ul = el('ul', { className: 'notizen' });
+    const sekunde = () => aktiv.currentTime || 0, karte = () => videos.length > 1 ? videos.indexOf(aktiv) + 1 : 0;
+    const beschrift = () => { plus.textContent = `Notiz bei ${karte() ? `Karte ${karte()}, ` : ''}${zeit(sekunde())} speichern`; };
+    videos.forEach(v => ['timeupdate', 'seeked', 'pause'].forEach(e => v.addEventListener(e, beschrift)));
+    feld.onfocus = () => aktiv.pause(); feld.oninput = () => { daten.entwurf[p.id] = feld.value; merken(); };
+    const zeigeNotizen = () => { ul.replaceChildren(...daten.notizen.filter(n => n.id === p.id).map(n => {
+      const hin = el('button', { className: 'zeit', textContent: (n.karte ? `K${n.karte} ` : '') + zeit(n.s), ariaLabel: `Zu ${zeit(n.s)} springen` }), weg = el('button', { textContent: 'Löschen' });
+      hin.onclick = async () => { const i = (n.karte || 1) - 1; if (n.sprache !== daten.sprache) setze(n.sprache); filme[i].scrollIntoView({ block: 'center' }); if (await filme[i].laden()) videos[i].currentTime = n.s; };
+      weg.onclick = () => { daten.notizen = daten.notizen.filter(x => x !== n); merken(); zeigeNotizen(); stand(); };
+      return el('li', {}, hin, el('span', { textContent: n.text }), weg); })); };
+    plus.onclick = () => { const t = feld.value.trim(); if (!t) { feld.focus(); return; } daten.notizen.push({ id: p.id, s: sekunde(), karte: karte(), sprache: daten.sprache, text: t }); feld.value = ''; delete daten.entwurf[p.id]; merken(); zeigeNotizen(); stand(); melde('Notiz gespeichert'); };
+    const rechts = el('div', { className: 'reihe' }, knoepfe, text, status, el('div', {}, el('label', { htmlFor: feld.id, textContent: 'Notiz zum Video' }), feld), plus, ul); rechts.style.gap = '14px';
+    liste.append(el('article', { id: p.id }, el('div', { className: 'kopf' }, el('h2', { textContent: p.titel }), el('p', { className: 'info', textContent: [`Post ${nr + 1}`, p.nr, p.hinweis].filter(Boolean).join(' · ') })), schau, rechts));
+    neu.push(async () => { filme.forEach(f => f.leeren()); aktiv = videos[0]; text.textContent = p.texte[daten.sprache]; sichern.zurueck(); titel?.zurueck(); beschrift();
+      const e = ENDUNG[daten.sprache], zeig = async (n, tu) => { try { const f = await holen(n); if (e === ENDUNG[daten.sprache]) tu(URL.createObjectURL(f)); } catch {} };
+      await zeig(`bilder/${p.id}${e}.jpg`, u => { bild.src = u; if (videos.length < 2) videos[0].poster = u; });
+      if (videos.length > 1) videos.forEach((v, i) => zeig(`bilder/${p.id}-${i + 1}${e}.jpg`, u => { v.poster = u; })); });
+    zeigeStatus(); zeigeNotizen();
+  });
+  function setze(s) { daten.sprache = s; merken(); document.querySelectorAll('.wahl button').forEach(k => { k.ariaPressed = String(k.dataset.s === s); }); neu.forEach(f => f()); }
+  document.querySelectorAll('.wahl button').forEach(k => { k.onclick = () => setze(k.dataset.s); });
+
+  function stand() { const n = daten.notizen.length, o = Object.values(daten.status).filter(Boolean).length; $('#stand').textContent = `${n} ${n === 1 ? 'Notiz' : 'Notizen'}, ${o} von ${POSTS.length} passen`; }
+  function bericht() {
+    const z = [`Feedback: ${DATEN.titel}`, ''];
+    POSTS.forEach(p => { const n = daten.notizen.filter(x => x.id === p.id); if (!n.length && !daten.status[p.id]) return; z.push(`${p.nr} (${p.titel})${daten.status[p.id] ? ': passt so' : ''}`); n.forEach(x => z.push(`- ${x.karte ? `Karte ${x.karte}, ` : ''}${zeit(x.s)} (${SPRACHE[x.sprache]}): ${x.text}`)); z.push(''); });
+    return z.join('\n').trim();
+  }
+  $('#senden').onclick = async () => {
+    if (!daten.notizen.length && !Object.values(daten.status).some(Boolean)) { melde('Noch keine Notizen da'); return; }
+    const t = bericht();
+    if (handy) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    melde(await kopieren(t) ? 'Alles kopiert. Jetzt in WhatsApp einfügen.' : 'Kopieren hat nicht geklappt.', 5000);
+  };
+  setze(ENDUNG[daten.sprache] === undefined ? 'mix' : daten.sprache); stand();
+}
+  // ---------- Passwort und Entschlüsselung (AES-256-GCM, Schlüssel aus dem Passwort per PBKDF2) ----------
+  const id = i => document.getElementById(i), b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const schluessel = async w => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(VERS.salz), iterations: VERS.runden }, await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const auf = (k, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12));
+  const lies = async (u, gross, melden) => { const a = await fetch(u); if (!a.ok) throw new Error(a.status); if (!melden) return a.arrayBuffer(); const l = a.body.getReader(), teile = []; let da = 0; for (;;) { const { done, value } = await l.read(); if (done) break; teile.push(value); da += value.length; melden(Math.min(99, Math.round(100 * da / gross))); } return new Blob(teile).arrayBuffer(); };
+  async function oeffnen(w) {
+    const roh = await lies('d/0.bin'), k = await schluessel(w); let klar; try { klar = await auf(k, roh); } catch { return false; }
+    const D = JSON.parse(new TextDecoder().decode(klar)), typ = { mp4: 'video/mp4', jpg: 'image/jpeg', png: 'image/png' };
+    const holen = async (n, melden) => { const [nr, gross] = D.dateien[n]; return new File([await auf(k, await lies(`d/${nr}.bin`, gross, melden))], n.split('/').pop(), { type: typ[n.split('.').pop()] }); };
+    id('tor').hidden = true; id('seite').hidden = false; start(D, holen); return true;
+  }
+  const merk = w => { try { w ? localStorage.setItem('review-wort', w) : localStorage.removeItem('review-wort'); } catch {} };
+  const versuch = async w => { id('auf').disabled = true; id('torinfo').textContent = 'Wird geöffnet …'; try { if (await oeffnen(w)) merk(w); else { merk(''); id('torinfo').textContent = 'Das Passwort stimmt nicht.'; } } catch { id('torinfo').textContent = 'Laden hat nicht geklappt. Bitte noch einmal versuchen.'; } id('auf').disabled = false; };
+  id('tor').onsubmit = e => { e.preventDefault(); versuch(id('wort').value.trim().toLowerCase()); };
+  let alt = ''; try { alt = localStorage.getItem('review-wort') || ''; } catch {} if (alt) versuch(alt);
+}
+</script>
+</body>
+</html>
