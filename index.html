@@ -68,7 +68,7 @@ textarea { width: 100%; min-height: 84px; font: 16px/1.45 Plex, system-ui, sans-
 <div id="meldung" role="status" hidden></div>
 <script>
 {
-const VERS = {"salz":"R267zpfweuT/ukOveeP8ng==","runden":600000};   // Salz und Runden, setzt review-online.mjs ein
+const VERS = {"salz":"oqJMv1QIR/q7WBur7P1Nkw==","runden":600000,"huelle":"F4t/VNA6TCBl1qw7wA0Qjyy4C0keIg749LS2SZscnFXBpMVoXZgCToANAnj1j2oIWTjBcLvkWVKTaMh4"};   // Salz und Runden, setzt review-online.mjs ein
 function start(DATEN, holen) {
   const POSTS = DATEN.posts;
   const $ = (s, w = document) => w.querySelector(s), el = (tag, eig = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), eig); e.append(...kinder); return e; };
@@ -178,13 +178,14 @@ function start(DATEN, holen) {
   };
   setze(ENDUNG[daten.sprache] === undefined ? 'mix' : daten.sprache); stand();
 }
-  // ---------- Passwort und Entschlüsselung (AES-256-GCM, Schlüssel aus dem Passwort per PBKDF2) ----------
+  // ---------- Passwort und Entschlüsselung (AES-256-GCM; das Passwort öffnet per PBKDF2 nur den Datenschlüssel in VERS.huelle) ----------
   const id = i => document.getElementById(i), b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-  const schluessel = async w => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(VERS.salz), iterations: VERS.runden }, await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const huelle = async w => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(VERS.salz), iterations: VERS.runden }, await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const auf = (k, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12));
+  const schluessel = async w => crypto.subtle.importKey('raw', await auf(await huelle(w), b64(VERS.huelle)), 'AES-GCM', false, ['decrypt']);
   const lies = async (u, gross, melden) => { const a = await fetch(u); if (!a.ok) throw new Error(a.status); if (!melden) return a.arrayBuffer(); const l = a.body.getReader(), teile = []; let da = 0; for (;;) { const { done, value } = await l.read(); if (done) break; teile.push(value); da += value.length; melden(Math.min(99, Math.round(100 * da / gross))); } return new Blob(teile).arrayBuffer(); };
   async function oeffnen(w) {
-    const roh = await lies('d/0.bin'), k = await schluessel(w); let klar; try { klar = await auf(k, roh); } catch { return false; }
+    const roh = await lies('d/0.bin'); let k; try { k = await schluessel(w); } catch { return false; } const klar = await auf(k, roh);
     const D = JSON.parse(new TextDecoder().decode(klar)), typ = { mp4: 'video/mp4', jpg: 'image/jpeg', png: 'image/png' };
     const holen = async (n, melden) => { const [nr, gross] = D.dateien[n]; return new File([await auf(k, await lies(`d/${nr}.bin`, gross, melden))], n.split('/').pop(), { type: typ[n.split('.').pop()] }); };
     id('tor').hidden = true; id('seite').hidden = false; start(D, holen); return true;
