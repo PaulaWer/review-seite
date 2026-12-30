@@ -56,7 +56,7 @@ textarea { width: 100%; min-height: 84px; font: 16px/1.45 Plex, system-ui, sans-
 </style>
 </head>
 <body>
-<form id="tor"><h1>Review</h1><label for="wort">Passwort</label><input id="wort" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button class="haupt" id="auf">Öffnen</button><p id="torinfo" role="status"></p></form>
+<form id="tor"><h1>Review</h1><label for="wort">Passwort</label><input id="wort" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required><button class="haupt" id="auf">Öffnen</button><p id="torinfo" role="status"></p></form>
 <div id="seite" hidden>
 <header><h1 id="titel"></h1><p id="gruss"></p></header>
 <nav class="wahl" aria-label="Sprachfassung"><div>
@@ -68,7 +68,7 @@ textarea { width: 100%; min-height: 84px; font: 16px/1.45 Plex, system-ui, sans-
 <div id="meldung" role="status" hidden></div>
 <script>
 {
-const VERS = {"salz":"1rAJqH1ihRSl9/WCnI2U5g==","runden":600000,"huelle":"xfxhrSK0jCuwy8MIfzb4CzXKrdJlj43Fd/spoPqPN1NOQ7Nx0gGeWWd69n4SClemGwANfN39vPD6F37w"};   // Salz und Runden, setzt review-online.mjs ein
+let VERS;   // Salz, Runden und verpackter Schlüssel aus v.json; immer frisch geladen, damit nach einem Passwortwechsel keine alte Fassung prüft
 function start(DATEN, holen) {
   const POSTS = DATEN.posts;
   const $ = (s, w = document) => w.querySelector(s), el = (tag, eig = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), eig); e.append(...kinder); return e; };
@@ -186,16 +186,16 @@ function start(DATEN, holen) {
   const huelle = async w => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(VERS.salz), iterations: VERS.runden }, await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const auf = (k, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12));
   const schluessel = async w => crypto.subtle.importKey('raw', await auf(await huelle(w), b64(VERS.huelle)), 'AES-GCM', false, ['decrypt']);
-  const lies = async (u, gross, melden) => { const a = await fetch(u); if (!a.ok) throw new Error(a.status); if (!melden) return a.arrayBuffer(); const l = a.body.getReader(), teile = []; let da = 0; for (;;) { const { done, value } = await l.read(); if (done) break; teile.push(value); da += value.length; melden(Math.min(99, Math.round(100 * da / gross))); } return new Blob(teile).arrayBuffer(); };
+  const lies = async (u, gross, melden) => { const a = await fetch(u, u.endsWith('/0.bin') ? { cache: 'no-store' } : {}); if (!a.ok) throw new Error(a.status); if (!melden) return a.arrayBuffer(); const l = a.body.getReader(), teile = []; let da = 0; for (;;) { const { done, value } = await l.read(); if (done) break; teile.push(value); da += value.length; melden(Math.min(99, Math.round(100 * da / gross))); } return new Blob(teile).arrayBuffer(); };
   async function oeffnen(w) {
-    const roh = await lies('d/0.bin'); let k; try { k = await schluessel(w); } catch { return false; } const klar = await auf(k, roh);
+    const a = await fetch('v.json', { cache: 'no-store' }); if (!a.ok) throw new Error(a.status); VERS = await a.json(); const roh = await lies('d/0.bin'); let k; try { k = await schluessel(w); } catch { return false; } const klar = await auf(k, roh);
     const D = JSON.parse(new TextDecoder().decode(klar)), typ = { mp4: 'video/mp4', jpg: 'image/jpeg', png: 'image/png' };
     const holen = async (n, melden) => { const [nr, gross] = D.dateien[n]; return new File([await auf(k, await lies(`d/${nr}.bin`, gross, melden))], n.split('/').pop(), { type: typ[n.split('.').pop()] }); };
     id('tor').hidden = true; id('seite').hidden = false; start(D, holen); return true;
   }
   const merk = w => { try { w ? localStorage.setItem('review-wort', w) : localStorage.removeItem('review-wort'); } catch {} };
   const versuch = async w => { id('auf').disabled = true; id('torinfo').textContent = 'Wird geöffnet …'; try { if (await oeffnen(w)) merk(w); else { merk(''); id('torinfo').textContent = 'Das Passwort stimmt nicht.'; } } catch { id('torinfo').textContent = 'Laden hat nicht geklappt. Bitte noch einmal versuchen.'; } id('auf').disabled = false; };
-  id('tor').onsubmit = e => { e.preventDefault(); versuch(id('wort').value.trim().toLowerCase()); };
+  id('tor').onsubmit = e => { e.preventDefault(); versuch(id('wort').value.normalize('NFKC').replace(/\s/g, '').toLowerCase()); };
   let alt = ''; try { alt = localStorage.getItem('review-wort') || ''; } catch {} if (alt) versuch(alt);
 }
 </script>
