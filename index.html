@@ -68,7 +68,7 @@ textarea { width: 100%; min-height: 84px; font: 16px/1.45 Plex, system-ui, sans-
 <div id="meldung" role="status" hidden></div>
 <script>
 {
-const VERS = {"salz":"oqJMv1QIR/q7WBur7P1Nkw==","runden":600000,"huelle":"F4t/VNA6TCBl1qw7wA0Qjyy4C0keIg749LS2SZscnFXBpMVoXZgCToANAnj1j2oIWTjBcLvkWVKTaMh4"};   // Salz und Runden, setzt review-online.mjs ein
+const VERS = {"salz":"1rAJqH1ihRSl9/WCnI2U5g==","runden":600000,"huelle":"xfxhrSK0jCuwy8MIfzb4CzXKrdJlj43Fd/spoPqPN1NOQ7Nx0gGeWWd69n4SClemGwANfN39vPD6F37w"};   // Salz und Runden, setzt review-online.mjs ein
 function start(DATEN, holen) {
   const POSTS = DATEN.posts;
   const $ = (s, w = document) => w.querySelector(s), el = (tag, eig = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), eig); e.append(...kinder); return e; };
@@ -89,22 +89,25 @@ function start(DATEN, holen) {
   // Sichern: Dateien laden, danach öffnet ein zweiter Tipp das Teilen-Menü (iPhone verlangt dafür einen frischen Tipp). Ohne Teilen-Menü: normaler Download.
   const handy = matchMedia('(pointer: coarse)').matches && !!navigator.canShare;
   const runter = f => { const u = URL.createObjectURL(f), a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  // Handy: nach dem Laden Teilen-Menü (iPhone legt Videos so in Fotos ab), dazu ein zweiter Weg als Datei. Sonst normaler Download.
+  const alleRunter = f => f.forEach((x, i) => setTimeout(() => runter(x), i * 700));
   function sichernKnopf(namen, was) {
-    const k = el('button', { className: 'haupt', textContent: `${was} sichern` }); let bereit = null;
+    const k = el('button', { className: 'haupt', textContent: `${was} sichern` }), zwei = el('button', { textContent: 'Klappt nicht? Als Datei laden', hidden: true }), ruhe = k.textContent; let bereit = null;
     k.onclick = async () => {
-      if (bereit) { try { await navigator.share({ files: bereit }); } catch (e) { if (e.name !== 'AbortError') bereit.forEach(runter); } return; }
+      if (bereit) { try { await navigator.share({ files: bereit }); } catch (e) { if (e.name !== 'AbortError') zwei.onclick(); } return; }
       const liste = namen(), fassung = daten.sprache; k.disabled = true;
       try {
         const dateien = [];
         for (const [i, u] of liste.entries()) dateien.push(await holen(u, p => { k.textContent = `Lädt ${liste.length > 1 ? `${i + 1}/${liste.length}, ` : ''}${p} %`; }));
         if (fassung !== daten.sprache) k.zurueck();
-        else if (handy && navigator.canShare({ files: dateien })) { bereit = dateien; k.textContent = 'Fertig geladen: jetzt sichern'; melde(`Noch einmal tippen, dann „${was === 'Titelbild' ? 'Bild' : 'Video'} sichern“ wählen`, 6000); }
-        else { dateien.forEach((f, i) => setTimeout(() => runter(f), i * 400)); k.zurueck(); melde('Download gestartet'); }
+        else if (handy && navigator.canShare({ files: dateien })) { bereit = dateien; zwei.hidden = false; k.textContent = 'Fertig geladen: jetzt sichern'; melde(`Noch einmal tippen, dann „${was === 'Titelbild' ? 'Bild' : 'Video'} sichern“ wählen`, 6000); }
+        else { alleRunter(dateien); k.zurueck(); melde('Download gestartet'); }
       } catch { k.zurueck(); melde('Laden hat nicht geklappt. Bitte noch einmal versuchen.'); }
       k.disabled = false;
     };
-    k.zurueck = () => { bereit = null; k.textContent = `${was} sichern`; };
-    return k;
+    zwei.onclick = () => { if (bereit) { alleRunter(bereit); melde('Liegt in der App „Dateien“ unter Downloads. Dort öffnen, teilen, „Video sichern“.', 8000); } };
+    k.zurueck = () => { bereit = null; zwei.hidden = true; k.textContent = ruhe; };
+    k.zwei = zwei; return k;
   }
   // Video erst auf Wunsch laden und entschlüsseln; die drei zuletzt geöffneten Posts bleiben im Speicher
   const offen = [];
@@ -134,8 +137,8 @@ function start(DATEN, holen) {
     const sichern = sichernKnopf(() => p.dateien.map(d => pfad(d)), videos.length > 1 ? 'Alle 5 Karten' : 'Video');
     const text = el('p', { className: 'text' }), kopie = el('button', { textContent: 'Text kopieren' });
     kopie.onclick = async () => { const ok = await kopieren(p.texte[daten.sprache]); kopie.textContent = ok ? 'Kopiert' : 'Bitte Text gedrückt halten'; setTimeout(() => { kopie.textContent = 'Text kopieren'; }, 2500); };
-    const knoepfe = el('div', { className: 'reihe' }, sichern, kopie); let titel = null;
-    if (p.titelbild) { titel = sichernKnopf(() => [`bilder/${p.titelbild}${ENDUNG[daten.sprache]}.png`], 'Titelbild'); titel.className = ''; knoepfe.append(titel); }
+    const knoepfe = el('div', { className: 'reihe' }, sichern, sichern.zwei, kopie); let titel = null;
+    if (p.titelbild) { titel = sichernKnopf(() => [`bilder/${p.titelbild}${ENDUNG[daten.sprache]}.png`], 'Titelbild'); titel.className = ''; knoepfe.append(titel, titel.zwei); }
     // Freigabe und „gepostet“
     const status = el('div', { className: 'reihe zwei status' }), passt = el('button', { textContent: 'Passt so' }), gepostet = el('button', { textContent: 'Gepostet' }); status.append(passt, gepostet);
     const zeigeStatus = () => { passt.ariaPressed = String(!!daten.status[p.id]); gepostet.ariaPressed = String(!!daten.gepostet[p.id]); kachel.classList.toggle('fertig', !!daten.gepostet[p.id]); };
